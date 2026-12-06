@@ -36,28 +36,35 @@ async function send(text){
   welcome.hidden=true;
   add(text,'user');
   input.value='';
-
+  const pending=add('Nova is thinking…','bot');
+  const sendButton=form.querySelector('button[type="submit"],button:not([type])');
+  if(sendButton) sendButton.disabled=true;
   try {
-    const response = await fetch(
-      'https://nova-ai-api.ethanmanyanga3.workers.dev',
-      {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message:text})
-      }
-    );
-
-    const data = await response.json();
-
-    if(!response.ok) throw new Error(data.error || 'Please try again.');
-
-    add(data.reply,'bot');
-
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),30000);
+    const response=await fetch('https://nova-ai-api.ethanmanyanga3.workers.dev',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:text}),
+      signal:controller.signal,
+      cache:'no-store'
+    });
+    clearTimeout(timeout);
+    const raw=await response.text();
+    let data={};
+    try{data=JSON.parse(raw)}catch{}
+    if(!response.ok) throw new Error(data.error||('Server returned HTTP '+response.status));
+    if(!data.reply) throw new Error('The server responded, but did not send a reply.');
+    pending.textContent=data.reply;
   } catch(error) {
-    add('Sorry, Nova AI could not connect. Please try again.','bot');
+    pending.textContent=error.name==='AbortError'
+      ? 'Nova AI took too long to respond. Please try again.'
+      : 'Connection problem: '+(error.message||'Please try again.');
+  } finally {
+    if(sendButton) sendButton.disabled=false;
   }
 }
 form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.prompt)));
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+// Service worker registration is temporarily disabled while troubleshooting caching.
 </script></body></html>
