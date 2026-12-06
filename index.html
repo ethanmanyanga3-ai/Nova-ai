@@ -29,7 +29,7 @@ form{display:flex;gap:9px;margin-top:12px}input{min-width:0;flex:1;background:#0
 </main>
 <script>
 const form=document.querySelector('#chat'), input=document.querySelector('#prompt'), messages=document.querySelector('#messages'), welcome=document.querySelector('#welcome');
-function add(text,kind){const el=document.createElement('div');el.className='msg '+kind;el.textContent=text;messages.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function add(text,kind){const el=document.createElement('div');el.className='msg '+kind;el.textContent=text;messages.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});return el;}
 async function send(text){
   text=(text||'').trim();
   if(!text)return;
