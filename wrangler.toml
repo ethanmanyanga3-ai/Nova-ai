@@ -1,0 +1,11 @@
+name = "nova-ai-api"
+main = "worker.js"
+compatibility_date = "2026-12-06"
+
+[ai]
+binding = "AI"
+
+[vars]
+# Set this to the exact HTTPS address of your deployed Nova website before public launch.
+# Example: ALLOWED_ORIGIN = "https://your-nova-site.example"
+ALLOWED_ORIGIN = "*"
