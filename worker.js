@@ -85,3 +85,5 @@ export default {
     }
   }
 };
+
+// Deployment trigger after Cloudflare credentials were added to GitHub Actions.
