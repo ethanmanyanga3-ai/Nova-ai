@@ -37,3 +37,16 @@ The Worker currently uses Cloudflare's `@cf/google/gemma-4-26b-a4b-it` model. Mo
 - Add a privacy policy and contact/support details before public launch.
 - Test accessibility, error handling, installability, and offline behaviour on real devices.
 - This is not a published Google Play Store app. Store publication is a separate process with account, policy, asset, and review requirements.
+
+## Automated Cloudflare deployment
+A GitHub Actions workflow is now included at `.github/workflows/deploy-worker.yml`. To enable it:
+
+1. In Cloudflare, create an API token with permission to edit Workers and access the account's Workers AI resources. Keep the token private.
+2. In GitHub, open this repository's **Settings → Secrets and variables → Actions**.
+3. Add two repository secrets:
+   - `CLOUDFLARE_API_TOKEN`: the Cloudflare API token.
+   - `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
+4. Open the **Actions** tab and run **Deploy Nova AI Worker**, or push a change to `worker.js` or `wrangler.toml` on `main`.
+5. Check the workflow run. A successful run means the Worker was deployed; then test the endpoint and confirm the website can receive a reply.
+
+Do not paste API tokens into chat, source files, or public issues. Ask a parent/guardian to help with account permissions and any usage costs. The initial wildcard CORS setting is only for testing; change it to the exact HTTPS website origin before public launch.
