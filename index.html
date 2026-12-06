@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Nova AI</title>
+<style>
+:root{color-scheme:dark;--bg:#071426;--panel:#10243d;--blue:#287bff;--cyan:#42d9ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#15375a,var(--bg) 55%);color:#f5f8ff;font:16px system-ui;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:10px 0 22px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;font-size:25px;font-weight:800}
+h1{font-size:21px;margin:0}small{color:#a9bad1}.panel{background:#10243dcc;border:1px solid #294563;border-radius:20px;padding:20px}
+.welcome{text-align:center;margin:auto 0 20px}.welcome h2{font-size:28px;margin:0 0 8px}.welcome p{color:#b7c8dd}
+#messages{display:flex;flex-direction:column;gap:12px;margin:14px 0}.msg{padding:13px 15px;border-radius:16px;max-width:88%;white-space:pre-wrap;line-height:1.45}.user{align-self:flex-end;background:#1e66d8}.bot{align-self:flex-start;background:#1b304a;border:1px solid #2a4968}
+form{display:flex;gap:9px;margin-top:12px}input{min-width:0;flex:1;background:#08182b;color:white;border:1px solid #36516e;border-radius:14px;padding:14px;font-size:16px}button{border:0;border-radius:14px;background:linear-gradient(135deg,var(--blue),#16a8d0);color:white;font-weight:700;padding:0 18px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chip{background:#17314d;border:1px solid #345574;color:#e8f2ff;padding:9px 12px;border-radius:20px}
+.note{font-size:12px;color:#9fb2c9;text-align:center;margin-top:14px}
+</style>
+</head>
+<body><main>
+<header><div class="logo">N</div><div><h1>Nova AI</h1><small>Professional. Powerful. Helpful.</small></div></header>
+<section class="welcome panel" id="welcome"><h2>What can I help you with?</h2><p>Ask a question or choose a suggestion to get started.</p>
+<div class="chips"><button class="chip" type="button" data-prompt="Explain something in simple steps">Explain a topic</button><button class="chip" type="button" data-prompt="Help me plan a project">Plan a project</button><button class="chip" type="button" data-prompt="Help me write a clear message">Write something</button></div></section>
+<section id="messages" aria-live="polite"></section>
+<form id="chat"><input id="prompt" autocomplete="off" placeholder="Message Nova AI..." aria-label="Message Nova AI"><button>Send</button></form>
+<p class="note">Starter demo only — sample replies, not connected to a live AI yet.</p>
+</main>
+<script>
+const form=document.querySelector('#chat'), input=document.querySelector('#prompt'), messages=document.querySelector('#messages'), welcome=document.querySelector('#welcome');
+function add(text,kind){const el=document.createElement('div');el.className='msg '+kind;el.textContent=text;messages.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function send(text){text=(text||'').trim();if(!text)return;welcome.hidden=true;add(text,'user');input.value='';setTimeout(()=>add("I'm Nova AI, your assistant demo. This version isn't connected to a live AI service yet. Once a secure server connection is added, I'll be able to answer your question: “"+text+"”",'bot'),250);}
+form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.prompt)));
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
