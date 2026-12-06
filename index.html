@@ -38,33 +38,40 @@ async function send(text){
   input.value='';
   const pending=add('Nova is thinking…','bot');
   const sendButton=form.querySelector('button[type="submit"],button:not([type])');
-  if(sendButton) sendButton.disabled=true;
-  try {
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),30000);
-    const response=await fetch('https://nova-ai-api.ethanmanyanga3.workers.dev',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({message:text}),
-      signal:controller.signal,
-      cache:'no-store'
+  if(sendButton)sendButton.disabled=true;
+  let timer;
+  const controller=new AbortController();
+  try{
+    const request=(async()=>{
+      const response=await fetch('https://nova-ai-api.ethanmanyanga3.workers.dev',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:text}),
+        signal:controller.signal,
+        cache:'no-store'
+      });
+      const raw=await response.text();
+      let data={};
+      try{data=JSON.parse(raw)}catch{}
+      if(!response.ok)throw new Error(data.error||('Server returned HTTP '+response.status));
+      if(!data.reply)throw new Error('The server returned no reply.');
+      return data.reply;
+    })();
+    const timeout=new Promise((_,reject)=>{
+      timer=setTimeout(()=>{
+        controller.abort();
+        reject(new Error('Timed out after 20 seconds. The Nova server is not responding.'));
+      },20000);
     });
-    clearTimeout(timeout);
-    const raw=await response.text();
-    let data={};
-    try{data=JSON.parse(raw)}catch{}
-    if(!response.ok) throw new Error(data.error||('Server returned HTTP '+response.status));
-    if(!data.reply) throw new Error('The server responded, but did not send a reply.');
-    pending.textContent=data.reply;
-  } catch(error) {
-    pending.textContent=error.name==='AbortError'
-      ? 'Nova AI took too long to respond. Please try again.'
-      : 'Connection problem: '+(error.message||'Please try again.');
-  } finally {
-    if(sendButton) sendButton.disabled=false;
+    pending.textContent=await Promise.race([request,timeout]);
+  }catch(error){
+    pending.textContent='Nova error: '+(error.message||'Please try again.');
+  }finally{
+    if(timer)clearTimeout(timer);
+    if(sendButton)sendButton.disabled=false;
   }
 }
 form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.prompt)));
-// Service worker registration is temporarily disabled while troubleshooting caching.
+if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(reg=>reg.unregister()));}
 </script></body></html>
